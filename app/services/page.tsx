@@ -165,11 +165,10 @@ export default async function ServicesPage() {
 
             <div className="grid lg:grid-cols-[1fr_1fr] xl:grid-cols-[1fr_540px] gap-10 mb-16">
               <h1 className="font-nyght text-6xl lg:text-7xl leading-[0.95] tracking-[-0.02em]">
-                The <em className="font-nyght-italic text-(--accent)">menu.</em>
-                <br />
                 Quality work,
                 <br />
-                crafted with care.
+                crafted with{" "}
+                <em className="font-nyght-italic text-(--accent)">care</em>.
               </h1>
               <p className="text-lg text-(--ink-soft) leading-relaxed self-end text-pretty">
                 A focused list of lash and brow services — each one designed
