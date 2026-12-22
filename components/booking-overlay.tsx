@@ -5,6 +5,7 @@ import { X, RefreshCw, PhoneCall, ExternalLink } from "lucide-react";
 import Button from "./button";
 import Logo from "./logo";
 import { siteConfig } from "@/lib/site-config";
+import { bookingUrl } from "@/lib/booking-url";
 
 interface BookingOverlayProps {
   isOpen: boolean;
@@ -13,6 +14,8 @@ interface BookingOverlayProps {
   serviceId?: string;
   /** Optional service name — shown in the overlay header when pre-selecting */
   serviceName?: string;
+  /** Optional variation ID — opens straight on the calendar with it chosen */
+  variationId?: string;
 }
 
 const BookingOverlay: React.FC<BookingOverlayProps> = ({
@@ -20,10 +23,9 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   onClose,
   serviceId,
   serviceName,
+  variationId,
 }) => {
-  const iframeSrc = serviceId
-    ? `${siteConfig.bookingUrl}/${serviceId}`
-    : siteConfig.bookingUrl;
+  const iframeSrc = bookingUrl(serviceId, variationId);
   const overlayRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
