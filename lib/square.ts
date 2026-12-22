@@ -104,6 +104,37 @@ export function prefillVariationId(
   return variations.length === 1 ? variations[0].id || null : null;
 }
 
+/** True when Square has the service priced at nothing (not merely unpriced). */
+export function isComplimentary(variations: ServiceVariation[]): boolean {
+  const prices = variations
+    .map((v) => v.priceCents)
+    .filter((p): p is number => p != null);
+  return prices.length > 0 && prices.every((p) => p === 0);
+}
+
+export interface ServiceFacts {
+  /** Cheapest paid price across all services; free services don't count. */
+  startingPriceCents: number | null;
+  shortestMs: number | null;
+  longestMs: number | null;
+}
+
+/** Headline figures for the services page, so they follow Square. */
+export function serviceFacts(services: SquareService[]): ServiceFacts {
+  const prices = services
+    .flatMap((s) => s.variations.map((v) => v.priceCents))
+    .filter((p): p is number => p != null && p > 0);
+  const durations = services
+    .map((s) => primaryDuration(s.variations))
+    .filter((d): d is number => d != null);
+
+  return {
+    startingPriceCents: prices.length ? Math.min(...prices) : null,
+    shortestMs: durations.length ? Math.min(...durations) : null,
+    longestMs: durations.length ? Math.max(...durations) : null,
+  };
+}
+
 // ── Raw fetch (not cached) ────────────────────────────────────────────────────
 
 async function fetchServicesRaw(): Promise<SquareService[]> {

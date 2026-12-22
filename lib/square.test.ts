@@ -5,6 +5,8 @@ import {
   lowestPrice,
   primaryDuration,
   prefillVariationId,
+  isComplimentary,
+  serviceFacts,
   groupServices,
   getSquareServicesSafe,
   type ServiceVariation,
@@ -124,6 +126,52 @@ describe("prefillVariationId", () => {
 
   it("is null when there are no variations", () => {
     expect(prefillVariationId([])).toBeNull();
+  });
+});
+
+describe("isComplimentary", () => {
+  it("is true when the service is priced at nothing", () => {
+    expect(isComplimentary([makeVariation({ priceCents: 0 })])).toBe(true);
+  });
+
+  it("is false when any option costs money", () => {
+    const variations = [
+      makeVariation({ priceCents: 0 }),
+      makeVariation({ priceCents: 5000 }),
+    ];
+    expect(isComplimentary(variations)).toBe(false);
+  });
+
+  it("is false when no price is set", () => {
+    expect(isComplimentary([makeVariation()])).toBe(false);
+  });
+});
+
+describe("serviceFacts", () => {
+  const offering = (priceCents: number | null, durationMs: number | null) =>
+    makeService({
+      variations: [makeVariation({ priceCents, durationMs })],
+    });
+
+  it("reports the cheapest paid price and the range of durations", () => {
+    const services = [
+      offering(0, 3_600_000),
+      offering(2000, 1_800_000),
+      offering(37_500, 10_800_000),
+    ];
+    expect(serviceFacts(services)).toEqual({
+      startingPriceCents: 2000,
+      shortestMs: 1_800_000,
+      longestMs: 10_800_000,
+    });
+  });
+
+  it("is null for whatever Square does not give", () => {
+    expect(serviceFacts([offering(null, null)])).toEqual({
+      startingPriceCents: null,
+      shortestMs: null,
+      longestMs: null,
+    });
   });
 });
 

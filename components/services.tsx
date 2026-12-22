@@ -7,6 +7,7 @@ import {
   lowestPrice,
   primaryDuration,
   prefillVariationId,
+  isComplimentary,
   type SquareService,
 } from "@/lib/square";
 import { FALLBACK_SERVICES } from "@/lib/fallback-services";
@@ -28,7 +29,10 @@ function buildMeta(svc: SquareService) {
   const duration = primaryDuration(svc.variations);
   const meta: { label: string; value: string }[] = [];
 
-  if (price != null) meta.push({ label: "From", value: formatPrice(price) });
+  if (isComplimentary(svc.variations))
+    meta.push({ label: "Price", value: "Complimentary" });
+  else if (price != null)
+    meta.push({ label: "From", value: formatPrice(price) });
   else meta.push({ label: "Price", value: "Ask us" });
 
   if (duration != null)

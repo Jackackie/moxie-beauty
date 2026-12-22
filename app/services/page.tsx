@@ -13,10 +13,13 @@ import {
   primaryDuration,
   prefillVariationId,
   groupServices,
+  isComplimentary,
+  serviceFacts,
   type SquareService,
 } from "@/lib/square";
 import { siteConfig } from "@/lib/site-config";
 import {
+  FALLBACK_FACTS,
   FALLBACK_SERVICES,
   type FallbackService,
 } from "@/lib/fallback-services";
@@ -56,7 +59,8 @@ function squareMeta(svc: SquareService): string[] {
   const price = lowestPrice(svc.variations);
   const duration = primaryDuration(svc.variations);
   const meta: string[] = [];
-  meta.push(price != null ? `From ${formatPrice(price)}` : "Ask us");
+  if (isComplimentary(svc.variations)) meta.push("Complimentary");
+  else meta.push(price != null ? `From ${formatPrice(price)}` : "Ask us");
   if (duration != null) meta.push(formatDuration(duration));
   return meta;
 }
@@ -116,6 +120,9 @@ export default async function ServicesPage() {
     ? liveCards(groups.extras, browCards.length + lashCards.length + 1)
     : fallbackCards("extras", browCards.length + lashCards.length + 1);
 
+  const facts = live && useLive ? serviceFacts(live) : FALLBACK_FACTS;
+  const minutes = (ms: number) => Math.round(ms / 60_000);
+
   // Build services JSON-LD from live data when available, fallback otherwise
   const allCards = [...browCards, ...lashCards, ...extrasCards];
   const servicesJsonLd = {
@@ -126,8 +133,9 @@ export default async function ServicesPage() {
       const priceMatch = c.meta.find(
         (m) => m.startsWith("From ") || m.startsWith("$"),
       );
-      const price =
-        priceMatch?.replace(/^From \$/, "").replace(/^\$/, "") ?? null;
+      const price = c.meta.includes("Complimentary")
+        ? "0"
+        : (priceMatch?.replace(/^From \$/, "").replace(/^\$/, "") ?? null);
       return {
         "@type": "ListItem",
         position: i + 1,
@@ -186,13 +194,17 @@ export default async function ServicesPage() {
                 { k: "Studio", v: "By appointment" },
                 {
                   k: "Sessions",
-                  v: (
-                    <span>
-                      30 – 150 <em className="font-nyght-italic">min</em>
-                    </span>
-                  ),
+                  v:
+                    facts.shortestMs != null && facts.longestMs != null ? (
+                      <span>
+                        {minutes(facts.shortestMs)} – {minutes(facts.longestMs)}{" "}
+                        <em className="font-nyght-italic">min</em>
+                      </span>
+                    ) : (
+                      "Varies"
+                    ),
                 },
-                { k: "Starting", v: "$65" },
+                { k: "Starting", v: formatPrice(facts.startingPriceCents) },
                 {
                   k: "First visit",
                   v: <em className="font-nyght-italic">Complimentary</em>,

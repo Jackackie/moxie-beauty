@@ -1,3 +1,5 @@
+import type { ServiceFacts } from "./square";
+
 export interface FallbackService {
   id: string;
   category: "brow" | "lash" | "extras";
@@ -12,6 +14,13 @@ export interface FallbackService {
    * `null` for services the teaser doesn't display. */
   teaserMeta: { label: string; value: string }[] | null;
 }
+
+/** Headline figures matching the list below, for when Square is unreachable. */
+export const FALLBACK_FACTS: ServiceFacts = {
+  startingPriceCents: 3500,
+  shortestMs: 30 * 60_000,
+  longestMs: 150 * 60_000,
+};
 
 export const FALLBACK_SERVICES: FallbackService[] = [
   {
