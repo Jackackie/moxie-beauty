@@ -17,7 +17,11 @@ import {
 } from "@/lib/booking-history";
 
 interface BookingContextType {
-  openBooking: (serviceId?: string, serviceName?: string) => void;
+  openBooking: (
+    serviceId?: string,
+    serviceName?: string,
+    variationId?: string,
+  ) => void;
 }
 
 const BookingContext = createContext<BookingContextType | null>(null);
@@ -56,8 +60,12 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const openBooking = (serviceId?: string, serviceName?: string) => {
-    const target = { serviceId, serviceName };
+  const openBooking = (
+    serviceId?: string,
+    serviceName?: string,
+    variationId?: string,
+  ) => {
+    const target = { serviceId, serviceName, variationId };
     if (!onBookingEntry.current) {
       window.history.pushState({ [BOOKING_STATE_KEY]: target }, "");
       onBookingEntry.current = true;
@@ -82,6 +90,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         onClose={closeBooking}
         serviceId={booking.open ? booking.serviceId : undefined}
         serviceName={booking.open ? booking.serviceName : undefined}
+        variationId={booking.open ? booking.variationId : undefined}
       />
     </BookingContext.Provider>
   );

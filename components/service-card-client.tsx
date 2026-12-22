@@ -9,8 +9,10 @@ export interface ServiceCardData {
   name: string;
   desc: string;
   meta: string[];
-  /** Square catalog *item* ID — booking deep links don't accept variation IDs */
+  /** Square catalog *item* ID, for the link to the service's own page */
   serviceId: string | null;
+  /** Set when the service has one variation, so booking can skip to the calendar */
+  variationId: string | null;
 }
 
 export default function ServiceCardClient({
@@ -19,6 +21,7 @@ export default function ServiceCardClient({
   desc,
   meta,
   serviceId,
+  variationId,
 }: ServiceCardData) {
   const { openBooking } = useBooking();
 
@@ -27,7 +30,13 @@ export default function ServiceCardClient({
   return (
     <button
       type="button"
-      onClick={() => openBooking(serviceId ?? undefined, displayName)}
+      onClick={() =>
+        openBooking(
+          serviceId ?? undefined,
+          displayName,
+          variationId ?? undefined,
+        )
+      }
       className="group flex items-start gap-5 py-7 border-b border-(--line-soft) w-full text-left cursor-pointer bg-transparent px-4 -mx-4 rounded-xl hover:bg-[linear-gradient(to_right,transparent,var(--bg-soft)_15%,var(--bg-soft)_85%,transparent)] transition-all duration-300"
     >
       <span

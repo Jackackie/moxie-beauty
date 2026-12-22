@@ -62,4 +62,11 @@ export const siteConfig = {
   /** Square booking URL — used everywhere a booking link is needed */
   bookingUrl:
     "https://book.squareup.com/appointments/anzl660330wful/location/LHZ09SDE51Z6W/services",
+
+  /**
+   * The owner's Square team member ID (public: it's in Square's booking page).
+   * Sending it makes Square empty a visitor's saved basket before pre-filling
+   * a service. If this ID stops existing in Square, that stops happening.
+   */
+  squareOwnerTeamMemberId: "TMDDWqxte1TXIS3W",
 } as const;
