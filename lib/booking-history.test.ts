@@ -1,5 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { bookingPopState, BOOKING_STATE_KEY } from "./booking-history";
+import {
+  bookingPopState,
+  showsPicker,
+  BOOKING_STATE_KEY,
+} from "./booking-history";
+
+describe("showsPicker", () => {
+  it("lists services when nothing was chosen", () => {
+    expect(showsPicker({}, 17)).toBe(true);
+  });
+
+  it("goes straight to Square when a service was chosen", () => {
+    expect(showsPicker({ serviceId: "abc" }, 17)).toBe(false);
+    expect(showsPicker({ variationId: "v1" }, 17)).toBe(false);
+  });
+
+  it("falls back to Square's list when there are no services to show", () => {
+    expect(showsPicker({}, 0)).toBe(false);
+  });
+});
 
 describe("bookingPopState", () => {
   it("closes when Back leaves the overlay's entry", () => {

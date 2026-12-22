@@ -2,6 +2,16 @@ export interface BookingTarget {
   serviceId?: string;
   serviceName?: string;
   variationId?: string;
+  /** Chosen from the overlay's own service list, so it can offer a way back */
+  fromPicker?: boolean;
+}
+
+/** Whether the overlay should show its service list instead of Square. */
+export function showsPicker(
+  target: BookingTarget,
+  serviceCount: number,
+): boolean {
+  return serviceCount > 0 && !target.serviceId && !target.variationId;
 }
 
 /** Key the booking overlay uses inside `history.state`. */

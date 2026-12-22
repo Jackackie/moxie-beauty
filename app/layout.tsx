@@ -10,6 +10,8 @@ import Footer from "@/components/footer";
 import RouteFocusReset from "@/components/route-focus-reset";
 import MeshGradient from "@/components/mesh-gradient";
 import { siteConfig } from "@/lib/site-config";
+import { getSquareServicesSafe } from "@/lib/square";
+import { toPickerServices } from "@/lib/booking-picker";
 
 const mulish = Mulish({
   variable: "--font-mulish",
@@ -119,11 +121,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pickerServices = toPickerServices(
+    (await getSquareServicesSafe()) ?? [],
+  );
+
   return (
     <ViewTransitions>
       <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -258,7 +264,7 @@ export default function RootLayout({
           <MeshGradient />
           <div className="site-container">
             <ThemeProvider>
-              <BookingProvider>
+              <BookingProvider services={pickerServices}>
                 <RouteFocusReset />
                 <Navigation />
                 {/* Skip-link target — tabIndex={-1} allows programmatic focus */}

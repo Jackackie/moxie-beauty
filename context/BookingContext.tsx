@@ -14,7 +14,9 @@ import {
   bookingPopState,
   BOOKING_STATE_KEY,
   type BookingState,
+  type BookingTarget,
 } from "@/lib/booking-history";
+import type { PickerService } from "@/lib/booking-picker";
 
 interface BookingContextType {
   openBooking: (
@@ -26,10 +28,23 @@ interface BookingContextType {
 
 const BookingContext = createContext<BookingContextType | null>(null);
 
-export function BookingProvider({ children }: { children: ReactNode }) {
+export function BookingProvider({
+  children,
+  services,
+}: {
+  children: ReactNode;
+  services: PickerService[];
+}) {
   const [booking, setBooking] = useState<BookingState>({ open: false });
+  // What the overlay shows. Kept after closing so it doesn't change mid fade-out
+  const [target, setTarget] = useState<BookingTarget>({});
   // True while the browser's current history entry is the one the overlay pushed
   const onBookingEntry = useRef(false);
+
+  const apply = useCallback((next: BookingState) => {
+    setBooking(next);
+    if (next.open) setTarget(next);
+  }, []);
 
   useEffect(() => {
     // Loaded on the overlay's own entry — a reload, or Back from Square after
@@ -39,7 +54,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     // A timer, not rAF: rAF can stall in a tab that isn't painting and then
     // reopen the overlay after the visitor has already left it.
     const restoreTimer = restored
-      ? window.setTimeout(() => setBooking(restored))
+      ? window.setTimeout(() => apply(restored))
       : undefined;
 
     const onPopState = (e: PopStateEvent) => {
@@ -49,7 +64,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       // it, or the page freezes for 2s waiting for a route change.
       e.stopImmediatePropagation();
       onBookingEntry.current = next.open;
-      setBooking(next);
+      apply(next);
     };
 
     // Capture phase, so this runs before the router's own listeners
@@ -58,19 +73,26 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(restoreTimer);
       window.removeEventListener("popstate", onPopState, true);
     };
-  }, []);
+  }, [apply]);
 
   const openBooking = (
     serviceId?: string,
     serviceName?: string,
     variationId?: string,
   ) => {
-    const target = { serviceId, serviceName, variationId };
+    const next = { serviceId, serviceName, variationId };
     if (!onBookingEntry.current) {
-      window.history.pushState({ [BOOKING_STATE_KEY]: target }, "");
+      window.history.pushState({ [BOOKING_STATE_KEY]: next }, "");
       onBookingEntry.current = true;
     }
-    setBooking({ open: true, ...target });
+    apply({ open: true, ...next });
+  };
+
+  // Moving between the service list and a service stays on the same history
+  // entry, so Back still closes the overlay
+  const showInOverlay = (next: BookingTarget) => {
+    window.history.replaceState({ [BOOKING_STATE_KEY]: next }, "");
+    apply({ open: true, ...next });
   };
 
   const closeBooking = useCallback(() => {
@@ -88,9 +110,20 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       <BookingOverlay
         isOpen={booking.open}
         onClose={closeBooking}
-        serviceId={booking.open ? booking.serviceId : undefined}
-        serviceName={booking.open ? booking.serviceName : undefined}
-        variationId={booking.open ? booking.variationId : undefined}
+        serviceId={target.serviceId}
+        serviceName={target.serviceName}
+        variationId={target.variationId}
+        fromPicker={target.fromPicker}
+        services={services}
+        onPickService={(service) =>
+          showInOverlay({
+            serviceId: service.serviceId,
+            serviceName: service.name,
+            variationId: service.variationId ?? undefined,
+            fromPicker: true,
+          })
+        }
+        onShowServices={() => showInOverlay({})}
       />
     </BookingContext.Provider>
   );
