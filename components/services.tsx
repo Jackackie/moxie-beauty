@@ -6,7 +6,6 @@ import {
   formatDuration,
   lowestPrice,
   primaryDuration,
-  prefillVariationId,
   type SquareService,
 } from "@/lib/square";
 import { FALLBACK_SERVICES } from "@/lib/fallback-services";
@@ -54,7 +53,6 @@ export default async function Services() {
       desc: svc.teaserDesc ?? svc.desc,
       meta: svc.teaserMeta ?? [],
       serviceId: null,
-      variationId: null,
     };
   });
 
@@ -65,7 +63,6 @@ export default async function Services() {
         desc: svc.description,
         meta: buildMeta(svc),
         serviceId: svc.id,
-        variationId: prefillVariationId(svc.variations),
       }))
     : fallbackDisplayServices;
 

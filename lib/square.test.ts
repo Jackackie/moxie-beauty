@@ -4,7 +4,6 @@ import {
   formatDuration,
   lowestPrice,
   primaryDuration,
-  prefillVariationId,
   groupServices,
   getSquareServicesSafe,
   type ServiceVariation,
@@ -109,21 +108,6 @@ describe("primaryDuration", () => {
       makeVariation({ id: "b", durationMs: 2000, availableForBooking: false }),
     ];
     expect(primaryDuration(variations)).toBe(1000);
-  });
-});
-
-describe("prefillVariationId", () => {
-  it("is the variation's ID when the service has exactly one", () => {
-    expect(prefillVariationId([makeVariation({ id: "a" })])).toBe("a");
-  });
-
-  it("is null when the client still has a choice to make", () => {
-    const variations = [makeVariation({ id: "a" }), makeVariation({ id: "b" })];
-    expect(prefillVariationId(variations)).toBeNull();
-  });
-
-  it("is null when there are no variations", () => {
-    expect(prefillVariationId([])).toBeNull();
   });
 });
 

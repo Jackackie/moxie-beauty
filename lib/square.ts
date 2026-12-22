@@ -94,16 +94,6 @@ export function primaryDuration(variations: ServiceVariation[]): number | null {
   return source[0]?.durationMs ?? null;
 }
 
-/**
- * The variation to pre-fill on Square's calendar: only when there is exactly
- * one, so we never choose an option on the client's behalf.
- */
-export function prefillVariationId(
-  variations: ServiceVariation[],
-): string | null {
-  return variations.length === 1 ? variations[0].id || null : null;
-}
-
 // ── Raw fetch (not cached) ────────────────────────────────────────────────────
 
 async function fetchServicesRaw(): Promise<SquareService[]> {

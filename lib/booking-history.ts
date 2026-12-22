@@ -1,7 +1,6 @@
 export interface BookingTarget {
   serviceId?: string;
   serviceName?: string;
-  variationId?: string;
 }
 
 /** Key the booking overlay uses inside `history.state`. */
