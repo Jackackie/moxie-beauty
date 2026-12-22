@@ -6,10 +6,6 @@ import Button from "./button";
 import Logo from "./logo";
 import { siteConfig } from "@/lib/site-config";
 
-// Square paints its services several seconds after the frame's `load` event and
-// sends no "ready" signal, so keep a small notice up for a fixed time.
-const SQUARE_SETTLE_MS = 6_000;
-
 interface BookingOverlayProps {
   isOpen: boolean;
   onClose: () => void;
@@ -38,7 +34,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   const [shouldRender, setShouldRender] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const [isSettling, setIsSettling] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
@@ -51,7 +46,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
     if (isOpen) {
       setIsLoading(true);
       setHasError(false);
-      setIsSettling(false);
       setShouldRender(true);
     } else if (shouldRender) {
       setIsVisible(false);
@@ -80,12 +74,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
     };
   }, [isOpen, isLoading]);
-
-  useEffect(() => {
-    if (!isSettling) return;
-    const t = setTimeout(() => setIsSettling(false), SQUARE_SETTLE_MS);
-    return () => clearTimeout(t);
-  }, [isSettling]);
 
   // ── Body scroll lock + focus management + Escape ───────────────────────────
   useEffect(() => {
@@ -140,8 +128,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   }, [isOpen]);
 
   const handleIframeLoad = () => {
-    // First load only: the frame also fires `load` on its own navigations
-    if (isLoading) setIsSettling(true);
     setIsLoading(false);
     setHasError(false);
     if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
@@ -156,7 +142,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   const handleRetry = () => {
     setIsLoading(true);
     setHasError(false);
-    setIsSettling(false);
     setIframeKey((k) => k + 1);
   };
 
@@ -325,19 +310,6 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
               </p>
             </div>
           </div>
-        )}
-
-        {isSettling && !hasError && (
-          <p
-            role="status"
-            className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-(--line) bg-(--background) px-4 py-2 text-sm text-(--ink-soft) shadow-lg"
-          >
-            <span
-              className="w-2 h-2 rounded-full bg-(--accent) animate-pulse"
-              aria-hidden="true"
-            />
-            Still loading from Square&hellip;
-          </p>
         )}
 
         {/* Square booking iframe */}
