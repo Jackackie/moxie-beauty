@@ -9,7 +9,8 @@ export interface ServiceRowData {
   name: string;
   desc: string;
   meta: { label: string; value: string }[];
-  variationId: string | null;
+  /** Square catalog *item* ID — booking deep links don't accept variation IDs */
+  serviceId: string | null;
 }
 
 function ServiceRow({
@@ -17,7 +18,7 @@ function ServiceRow({
   name,
   desc,
   meta,
-  variationId,
+  serviceId,
   isOdd,
 }: ServiceRowData & { isOdd: boolean }) {
   const { openBooking } = useBooking();
@@ -27,7 +28,7 @@ function ServiceRow({
   return (
     <button
       type="button"
-      onClick={() => openBooking(variationId ?? undefined, name)}
+      onClick={() => openBooking(serviceId ?? undefined, displayName)}
       className={[
         "group flex gap-7 items-start border-b border-(--line) py-9 text-(--foreground)",
         "w-full text-left cursor-pointer bg-transparent transition-all duration-300",

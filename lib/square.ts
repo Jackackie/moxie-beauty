@@ -94,13 +94,6 @@ export function primaryDuration(variations: ServiceVariation[]): number | null {
   return source[0]?.durationMs ?? null;
 }
 
-/** The variation ID to use when pre-selecting this service in the booking URL. */
-export function primaryVariationId(variations: ServiceVariation[]): string | null {
-  const available = variations.filter((v) => v.availableForBooking);
-  const source = available.length ? available : variations;
-  return source[0]?.id ?? null;
-}
-
 // ── Raw fetch (not cached) ────────────────────────────────────────────────────
 
 async function fetchServicesRaw(): Promise<SquareService[]> {

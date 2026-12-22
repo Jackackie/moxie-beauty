@@ -11,7 +11,6 @@ import {
   formatDuration,
   lowestPrice,
   primaryDuration,
-  primaryVariationId,
   groupServices,
   type SquareService,
 } from "@/lib/square";
@@ -86,7 +85,7 @@ export default async function ServicesPage() {
       name: svc.name,
       desc: svc.description,
       meta: squareMeta(svc),
-      variationId: primaryVariationId(svc.variations),
+      serviceId: svc.id,
     }));
   }
 
@@ -101,7 +100,7 @@ export default async function ServicesPage() {
       name: s.name,
       desc: s.desc,
       meta: s.cardMeta,
-      variationId: null,
+      serviceId: null,
     }));
 
   const browCards = useLive
@@ -248,7 +247,7 @@ export default async function ServicesPage() {
                     name={c.name}
                     desc={c.desc}
                     meta={c.meta}
-                    variationId={c.variationId}
+                    serviceId={c.serviceId}
                   />
                 ))}
               </div>
@@ -313,7 +312,7 @@ export default async function ServicesPage() {
                     name={c.name}
                     desc={c.desc}
                     meta={c.meta}
-                    variationId={c.variationId}
+                    serviceId={c.serviceId}
                   />
                 ))}
               </div>
@@ -353,7 +352,7 @@ export default async function ServicesPage() {
                     name={c.name}
                     desc={c.desc}
                     meta={c.meta}
-                    variationId={c.variationId}
+                    serviceId={c.serviceId}
                   />
                 ))}
               </div>

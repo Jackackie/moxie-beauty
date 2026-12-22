@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { X, RefreshCw, PhoneCall } from "lucide-react";
+import { X, RefreshCw, PhoneCall, ExternalLink } from "lucide-react";
 import Button from "./button";
 import Logo from "./logo";
 import { siteConfig } from "@/lib/site-config";
+
+// Square paints its services several seconds after the frame's `load` event and
+// sends no "ready" signal, so keep a small notice up for a fixed time.
+const SQUARE_SETTLE_MS = 6_000;
 
 interface BookingOverlayProps {
   isOpen: boolean;
@@ -34,6 +38,7 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   const [shouldRender, setShouldRender] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [isSettling, setIsSettling] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
@@ -46,6 +51,7 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
     if (isOpen) {
       setIsLoading(true);
       setHasError(false);
+      setIsSettling(false);
       setShouldRender(true);
     } else if (shouldRender) {
       setIsVisible(false);
@@ -74,6 +80,12 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
     };
   }, [isOpen, isLoading]);
+
+  useEffect(() => {
+    if (!isSettling) return;
+    const t = setTimeout(() => setIsSettling(false), SQUARE_SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [isSettling]);
 
   // ── Body scroll lock + focus management + Escape ───────────────────────────
   useEffect(() => {
@@ -128,6 +140,8 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   }, [isOpen]);
 
   const handleIframeLoad = () => {
+    // First load only: the frame also fires `load` on its own navigations
+    if (isLoading) setIsSettling(true);
     setIsLoading(false);
     setHasError(false);
     if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
@@ -142,6 +156,7 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
   const handleRetry = () => {
     setIsLoading(true);
     setHasError(false);
+    setIsSettling(false);
     setIframeKey((k) => k + 1);
   };
 
@@ -169,14 +184,14 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
         ].join(" ")}
       >
         {/* Brand */}
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
           <Logo placement="header" />
           <span
-            className="hidden sm:block w-px h-5 bg-(--line)"
+            className="block w-px h-5 shrink-0 bg-(--line)"
             aria-hidden="true"
           />
           {serviceName ? (
-            <p className="hidden sm:block text-sm font-medium text-(--foreground) truncate max-w-70">
+            <p className="min-w-0 text-sm font-medium text-(--foreground) truncate max-w-70">
               {serviceName}
             </p>
           ) : (
@@ -186,17 +201,33 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
           )}
         </div>
 
-        {/* Close */}
-        <Button
-          ref={closeButtonRef}
-          variant="outline"
-          size="sm"
-          onClick={onClose}
-          aria-label="Close booking"
-        >
-          <X size={15} aria-hidden="true" />
-          Close
-        </Button>
+        <div className="flex items-center gap-2 shrink-0 pl-3">
+          {/* Always offered: a blocked or blank frame can't be detected */}
+          <Button
+            variant="ghost"
+            size="sm"
+            href={iframeSrc}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open booking in a new tab"
+            className="max-sm:w-9 max-sm:px-0"
+          >
+            <ExternalLink size={14} aria-hidden="true" />
+            <span className="hidden sm:inline">New tab</span>
+          </Button>
+
+          {/* Close */}
+          <Button
+            ref={closeButtonRef}
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close booking"
+          >
+            <X size={15} aria-hidden="true" />
+            Close
+          </Button>
+        </div>
       </div>
 
       {/* ── Content area (iframe + overlays) ────────────────────────────── */}
@@ -267,7 +298,7 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
                 <Button
                   size="md"
                   variant="ghost"
-                  href={siteConfig.bookingUrl}
+                  href={iframeSrc}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1"
@@ -294,6 +325,19 @@ const BookingOverlay: React.FC<BookingOverlayProps> = ({
               </p>
             </div>
           </div>
+        )}
+
+        {isSettling && !hasError && (
+          <p
+            role="status"
+            className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 whitespace-nowrap rounded-full border border-(--line) bg-(--background) px-4 py-2 text-sm text-(--ink-soft) shadow-lg"
+          >
+            <span
+              className="w-2 h-2 rounded-full bg-(--accent) animate-pulse"
+              aria-hidden="true"
+            />
+            Still loading from Square&hellip;
+          </p>
         )}
 
         {/* Square booking iframe */}

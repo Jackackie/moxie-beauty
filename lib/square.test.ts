@@ -4,7 +4,6 @@ import {
   formatDuration,
   lowestPrice,
   primaryDuration,
-  primaryVariationId,
   groupServices,
   getSquareServicesSafe,
   type ServiceVariation,
@@ -89,28 +88,25 @@ describe("lowestPrice", () => {
   });
 });
 
-describe("primaryVariationId / primaryDuration", () => {
-  it("return null for both on an empty array", () => {
-    expect(primaryVariationId([])).toBeNull();
+describe("primaryDuration", () => {
+  it("returns null on an empty array", () => {
     expect(primaryDuration([])).toBeNull();
   });
 
-  it("prefer the first availableForBooking variation", () => {
+  it("prefers the first availableForBooking variation", () => {
     const variations = [
       makeVariation({ id: "a", durationMs: 1000, availableForBooking: false }),
       makeVariation({ id: "b", durationMs: 2000, availableForBooking: true }),
       makeVariation({ id: "c", durationMs: 3000, availableForBooking: true }),
     ];
-    expect(primaryVariationId(variations)).toBe("b");
     expect(primaryDuration(variations)).toBe(2000);
   });
 
-  it("fall back to the first variation when none are availableForBooking", () => {
+  it("falls back to the first variation when none are availableForBooking", () => {
     const variations = [
       makeVariation({ id: "a", durationMs: 1000, availableForBooking: false }),
       makeVariation({ id: "b", durationMs: 2000, availableForBooking: false }),
     ];
-    expect(primaryVariationId(variations)).toBe("a");
     expect(primaryDuration(variations)).toBe(1000);
   });
 });
