@@ -309,7 +309,7 @@ export default function Navigation() {
                       "transition-[color,background-color,box-shadow] duration-250",
                       "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)",
                       isActive
-                        ? "text-(--accent) bg-[color-mix(in_oklab,var(--accent)_18%,var(--background))] shadow-[inset_0_1px_0_0_color-mix(in_oklab,white_60%,transparent),inset_0_-1px_0_0_color-mix(in_oklab,var(--midnite-800)_10%,transparent)] pointer-events-none"
+                        ? "text-(--accent-text) bg-[color-mix(in_oklab,var(--accent)_18%,var(--background))] shadow-[inset_0_1px_0_0_color-mix(in_oklab,white_60%,transparent),inset_0_-1px_0_0_color-mix(in_oklab,var(--midnite-800)_10%,transparent)] pointer-events-none"
                         : "text-(--ink-soft) hover:text-(--foreground)",
                     ].join(" ")}
                     aria-current={isActive ? "page" : undefined}
@@ -475,7 +475,11 @@ export default function Navigation() {
         </div>
       </div>
 
-      <div className="w-full h-32 bg-linear-to-b from-(--background) fixed top-0 z-40" />
+      {/* Decorative fade under the header — must never take clicks */}
+      <div
+        aria-hidden="true"
+        className="w-full h-32 bg-linear-to-b from-(--background) fixed top-0 z-40 pointer-events-none"
+      />
     </>
   );
 }

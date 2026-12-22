@@ -383,7 +383,9 @@ a:hover .btn-arrow-head {
 .nav-mobile-drawer {
   position: fixed;
   inset: 0 0 0 0;
-  z-index: 49;
+  /* Above page content (dark panels are z-50, the aftercare jump nav z-60),
+     below the header (z-80) so the close button stays reachable. */
+  z-index: 70;
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   opacity: 0;
@@ -401,6 +403,13 @@ a:hover .btn-arrow-head {
 }
 body.menu-open {
   overflow: hidden;
+}
+
+/* The back-to-top button is portaled to <body> and would otherwise float over
+   the menu drawer and the booking overlay. */
+body.menu-open [data-back-to-top],
+body:has(#booking-iframe) [data-back-to-top] {
+  visibility: hidden;
 }
 
 @keyframes drawer-item-in {
@@ -476,7 +485,8 @@ details.faq-item[open] .faq-chev {
   transition: opacity 0.3s ease;
 }
 .service-hover-fade:has(> *:hover) > *:not(:hover) {
-  opacity: 0.25;
+  /* 0.7 is the lowest step that keeps muted text at 4.5:1 in both themes */
+  opacity: 0.7;
 }
 .faq-chev {
   transition: transform 0.3s ease;

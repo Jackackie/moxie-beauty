@@ -156,7 +156,7 @@ export default function JumpNav({ items, ariaLabel }: JumpNavProps) {
                   href={`#${id}`}
                   aria-current={isActive ? "location" : undefined}
                   className={`group relative flex items-center overflow-hidden py-4 px-6 text-(--foreground) hover:text-(--accent) transition-[color,opacity] duration-300 hover:opacity-100 ${
-                    isDimmed ? "opacity-45" : "opacity-100"
+                    isDimmed ? "opacity-70" : "opacity-100"
                   }`}
                 >
                   <span
@@ -190,6 +190,9 @@ export default function JumpNav({ items, ariaLabel }: JumpNavProps) {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
+            // Portaled to <body>, so it stacks above everything in
+            // .site-container — globals.css hides it under the menu/overlay.
+            data-back-to-top
             className={`md:hidden fixed bottom-6 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-(--line-soft) bg-(--background)/90 backdrop-blur-md text-(--foreground) shadow-lg transition-opacity duration-300 ${
               showBackToTop
                 ? "opacity-100 pointer-events-auto"

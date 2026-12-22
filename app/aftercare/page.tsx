@@ -304,7 +304,7 @@ export default function AftercarePage() {
                 Something doesn&apos;t look right?{" "}
                 <a
                   href={siteConfig.contact.smsHref}
-                  className="font-nyght-italic text-(--accent) hover:underline underline-offset-4"
+                  className="font-nyght-italic text-(--rose-gold-300) dark:text-(--rose-gold-500) hover:underline underline-offset-4"
                 >
                   Text us{" "}
                   <span className="inline-flex align-middle">
